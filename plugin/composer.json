@@ -1,0 +1,14 @@
+{
+    "name": "0xnath/glpi-siem-bridge",
+    "description": "Unified security audit log aggregator and SIEM exporter (JSON/CEF/Syslog/Dynatrace Grail/Wazuh/Sentinel) for GLPI 11 & 12",
+    "type": "glpi-plugin",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "php": ">=8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "GlpiPlugin\\SiemBridge\\": "src/"
+        }
+    }
+}
