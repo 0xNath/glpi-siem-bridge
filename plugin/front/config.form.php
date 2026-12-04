@@ -47,12 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $inGlpi && class_exists('Config')) 
     $savedBanner = true;
 }
 
-$cfg = Config::defaults();
-if ($inGlpi && class_exists('Config')) {
-    /** @var array<string, string> $stored */
-    $stored = \Config::getConfigurationValues(Config::CONTEXT);
-    $cfg = array_merge($cfg, $stored);
-}
+$cfg = $inGlpi ? Config::getAll() : Config::defaults();
 
 $csrfToken = ($inGlpi
     && (!defined('GLPI_VERSION') || version_compare((string) GLPI_VERSION, '12.0.0', '<'))

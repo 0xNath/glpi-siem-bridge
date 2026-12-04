@@ -57,4 +57,42 @@ final class Config
             'retention_operational_days' => '90',
         ];
     }
+
+    /**
+     * Load plugin configuration merged with defaults, transparently decrypting
+     * Hooks::SECURED_CONFIGS values via GLPIKey.
+     *
+     * @return array<string, mixed>
+     */
+    public static function getAll(): array
+    {
+        $stored = [];
+        if (class_exists(\Config::class) && method_exists(\Config::class, 'getConfigurationValues')) {
+            $values = \Config::getConfigurationValues(self::CONTEXT);
+            if (is_array($values)) {
+                $stored = $values;
+            }
+        }
+
+        if (class_exists(\GLPIKey::class)) {
+            $glpiKey = new \GLPIKey();
+            if (method_exists($glpiKey, 'decrypt')) {
+                foreach (self::SECURED_KEYS as $securedKey) {
+                    if (!isset($stored[$securedKey]) || !is_string($stored[$securedKey]) || $stored[$securedKey] === '') {
+                        continue;
+                    }
+                    try {
+                        $decrypted = @$glpiKey->decrypt($stored[$securedKey]);
+                        if (is_string($decrypted) && $decrypted !== '') {
+                            $stored[$securedKey] = $decrypted;
+                        }
+                    } catch (\Throwable) {
+                        // Preserve stored value if not encrypted with GLPIKey (e.g. legacy/test value).
+                    }
+                }
+            }
+        }
+
+        return array_merge(self::defaults(), $stored);
+    }
 }

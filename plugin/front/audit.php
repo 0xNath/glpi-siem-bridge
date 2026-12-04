@@ -25,12 +25,7 @@ use GlpiPlugin\SiemBridge\CsvExporter;
 use GlpiPlugin\SiemBridge\HashChain;
 use GlpiPlugin\SiemBridge\RetentionPolicy;
 
-$cfg = Config::defaults();
-if ($inGlpi && class_exists('Config')) {
-    /** @var array<string, string> $stored */
-    $stored = \Config::getConfigurationValues(Config::CONTEXT);
-    $cfg = array_merge($cfg, $stored);
-}
+$cfg = $inGlpi ? Config::getAll() : Config::defaults();
 
 $esc = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
