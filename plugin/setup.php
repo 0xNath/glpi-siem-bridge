@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Glpi\Plugin\Hooks;
 use GlpiPlugin\SiemBridge\Config;
-use GlpiPlugin\SiemBridge\CronFlush;
 
 define('PLUGIN_SIEMBRIDGE_VERSION', '0.1.0');
 define('PLUGIN_SIEMBRIDGE_MIN_GLPI', '11.0.0');
@@ -21,25 +20,12 @@ function plugin_init_siembridge(): void
     global $PLUGIN_HOOKS;
 
     try {
-        $PLUGIN_HOOKS['csrf_compliant']['siembridge'] = true;
+        if (!class_exists(Hooks::class) || defined(Hooks::class . '::CSRF_COMPLIANT')) {
+            $PLUGIN_HOOKS['csrf_compliant']['siembridge'] = true;
+        }
 
         $securedHook = class_exists(Hooks::class) ? Hooks::SECURED_CONFIGS : 'secured_configs';
         $PLUGIN_HOOKS[$securedHook]['siembridge'] = Config::SECURED_KEYS;
-
-        if (class_exists('Plugin') && Plugin::isPluginActive('siembridge')) {
-            if (class_exists('CronTask')) {
-                CronTask::register(
-                    CronFlush::class,
-                    CronFlush::TASK_NAME,
-                    60,
-                    [
-                        'comment'   => 'Flush queued GLPI security audit events to configured SIEM sinks',
-                        'mode'      => CronTask::MODE_EXTERNAL,
-                        'allowmode' => CronTask::MODE_INTERNAL | CronTask::MODE_EXTERNAL,
-                    ]
-                );
-            }
-        }
     } catch (\Throwable $e) {
         error_log('[siembridge] fail-open init error: ' . $e->getMessage());
     }
