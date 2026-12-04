@@ -29,6 +29,8 @@ final class Collector
 
     public function __construct(
         private readonly ?BatchQueue $queue = null,
+        private readonly ?HashChain $hashChain = null,
+        private readonly bool $autoEnrichCompliance = true,
     ) {
     }
 
@@ -297,10 +299,26 @@ final class Collector
     }
 
     /**
-     * Fail-open enqueue into the configured BatchQueue (if attached).
+     * Fail-open compliance enrichment, hash chaining, and enqueue into the configured BatchQueue.
      */
     private function dispatch(AuditEvent $event): AuditEvent
     {
+        if ($this->autoEnrichCompliance) {
+            try {
+                $event = ComplianceMapper::enrichEvent($event);
+            } catch (\Throwable $e) {
+                error_log('[siembridge] fail-open compliance enrichment error: ' . $e->getMessage());
+            }
+        }
+
+        if ($this->hashChain !== null) {
+            try {
+                $this->hashChain->append($event);
+            } catch (\Throwable $e) {
+                error_log('[siembridge] fail-open hash chain error: ' . $e->getMessage());
+            }
+        }
+
         if ($this->queue !== null) {
             try {
                 $this->queue->enqueue($event);

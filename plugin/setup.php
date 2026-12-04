@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Glpi\Plugin\Hooks;
 use GlpiPlugin\SiemBridge\Config;
 
-define('PLUGIN_SIEMBRIDGE_VERSION', '0.1.0');
+define('PLUGIN_SIEMBRIDGE_VERSION', '0.2.0');
 define('PLUGIN_SIEMBRIDGE_MIN_GLPI', '11.0.0');
 define('PLUGIN_SIEMBRIDGE_MAX_GLPI', '12.99.99');
 
@@ -26,6 +26,21 @@ function plugin_init_siembridge(): void
 
         $securedHook = class_exists(Hooks::class) ? Hooks::SECURED_CONFIGS : 'secured_configs';
         $PLUGIN_HOOKS[$securedHook]['siembridge'] = Config::SECURED_KEYS;
+
+        $configPageHook = (class_exists(Hooks::class) && defined(Hooks::class . '::CONFIG_PAGE'))
+            ? Hooks::CONFIG_PAGE
+            : 'config_page';
+        $PLUGIN_HOOKS[$configPageHook]['siembridge'] = 'front/config.form.php';
+
+        $cssHook = (class_exists(Hooks::class) && defined(Hooks::class . '::ADD_CSS'))
+            ? Hooks::ADD_CSS
+            : 'add_css';
+        $PLUGIN_HOOKS[$cssHook]['siembridge'] = ['public/css/siembridge.css'];
+
+        $jsHook = (class_exists(Hooks::class) && defined(Hooks::class . '::ADD_JAVASCRIPT'))
+            ? Hooks::ADD_JAVASCRIPT
+            : 'add_javascript';
+        $PLUGIN_HOOKS[$jsHook]['siembridge'] = ['public/js/siembridge.js'];
     } catch (\Throwable $e) {
         error_log('[siembridge] fail-open init error: ' . $e->getMessage());
     }

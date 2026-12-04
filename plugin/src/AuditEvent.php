@@ -172,7 +172,7 @@ final class AuditEvent
             'observer'     => [
                 'vendor'   => '0xNath',
                 'product'  => 'glpi-siem-bridge',
-                'version'  => defined('PLUGIN_SIEMBRIDGE_VERSION') ? PLUGIN_SIEMBRIDGE_VERSION : '0.1.0',
+                'version'  => defined('PLUGIN_SIEMBRIDGE_VERSION') ? PLUGIN_SIEMBRIDGE_VERSION : '0.2.0',
                 'hostname' => $hostname !== '' ? $hostname : 'glpi',
             ],
             'service'      => [

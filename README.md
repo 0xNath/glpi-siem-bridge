@@ -9,8 +9,12 @@ Unified security audit log aggregator and SIEM exporter for **GLPI 11 & 12** and
 
 ## Features
 
-- **Unified NIS2 / ISO 27001 / GDPR Audit Schema (`AuditEvent`, `Collector`)**: Normalizes security events from GLPI core and ecosystem plugins into a strict, ECS 8.x-aligned schema with compliance framework tags (`NIS2-Art21`, `ISO27001-A.8.15`, `GDPR-Art32`, `EU-AI-Act-Art12`).
-- **Unconditional Zero-Secret Scrubbing (`SecretScrubber`)**: Automatically strips/redacts sensitive field names (`password`, `token`, `secret`, `api_key`, `authorization`, `session_id`, `plaintext`, etc.) and embedded secret patterns (Dynatrace `dt0c01.*`, Bearer/Splunk headers, GitHub PATs, `sk-*`, AWS `AKIA*`, JWTs, PEM private keys, inline URL credentials) before export.
+- **Tamper-Evident SHA-256 Audit Hash Chain (`HashChain`)**: Chains every normalized audit record with monotonic `seq`, `prev_hash`, `entry_hash = sha256(prev_hash || canonical_json(record))`, and optional HMAC-SHA256 seal (`chain_hmac`). Includes a standalone deterministic `verifyChain()` verifier that pinpoints the exact first corrupted sequence number on deletion, insertion, reordering, payload tampering, or HMAC mismatch.
+- **Compliance Control Mapping (`ComplianceMapper`)**: Automatically maps events across 8 security categories (`auth`, `privilege_change`, `secret_access`, `change_waiver`, `onboarding_revocation`, `ai_tool_call`, `config_change`, `cmdb_shadow_it`) to **NIS2** (Art. 21.2(a)-(j)), **ISO 27001:2022** (Annex A.5/A.8), and **SOC 2** (CC6/CC7), with per-framework readiness/coverage reporting.
+- **Retention & Immutable Legal Hold Engine (`RetentionPolicy`)**: Configurable retention windows per event category (e.g. 365 days for security/NIS2, 90 days for operational) with immutable Legal Hold flags preventing premature purge of incident/investigation records.
+- **Native GLPI 11/12 Tabler Audit Explorer & Safe CSV Export (`front/audit.php`, `front/config.form.php`, `CsvExporter`)**: Strict-CSP Tabler UI (`--tblr-*`, `ti ti-*`) with filterable audit table, Hash Chain Integrity status card, sink delivery health KPIs, compliance coverage summary, and CSV export with strict formula-injection neutralization (`=`, `+`, `-`, `@`, `\t`, `\r`).
+- **Unified NIS2 / ISO 27001 / GDPR Audit Schema (`AuditEvent`, `Collector`)**: Normalizes security events from GLPI core and ecosystem plugins into a strict, ECS 8.x-aligned schema.
+- **Unconditional Zero-Secret Scrubbing (`SecretScrubber`)**: Automatically strips/redacts sensitive field names (`password`, `token`, `secret`, `api_key`, `authorization`, `session_id`, `plaintext`, etc.) and embedded secret patterns (Dynatrace `dt0c01.*`, Bearer/Splunk headers, GitHub PATs, `sk-*`, AWS `AKIA*`, JWTs, PEM private keys, inline URL credentials) before export or hash-chaining.
 - **Multi-Format Export (`Formatter\*`)**:
   - **JSON / NDJSON** (`JsonFormatter`): Elastic Common Schema (ECS) & Dynatrace Grail compatible.
   - **ArcSight CEF:0** (`CefFormatter`): RFC-compliant header (`|`, `\`) and extension (`=`, `\`, `\r`, `\n`) escaping.
@@ -20,7 +24,7 @@ Unified security audit log aggregator and SIEM exporter for **GLPI 11 & 12** and
   - `HttpWebhookSink`: HTTPS-by-default webhook with TLS verification for Splunk HEC, Microsoft Sentinel DCR Logs Ingestion API, and Wazuh/Fluent Bit HTTP collectors.
   - `FileJsonlSink`: Append-only `LOCK_EX` JSONL with optional size rotation for local Wazuh agent / Filebeat / rsyslog tailing.
   - `BatchQueue` + `siemflush` CronTask: Exponential backoff, configurable retry limits, and a bounded dead-letter ring. Never blocks GLPI user requests.
-- **GLPI Native Security**: Encrypted sink credentials via `Hooks::SECURED_CONFIGS`, fail-open `setup.php`, and zero external PHP runtime dependencies.
+- **GLPI Native Security**: Encrypted sink credentials and HMAC keys via `Hooks::SECURED_CONFIGS`, GLPI 12-safe `setup.php`, strict CSP, and zero external PHP runtime dependencies.
 
 ## Quick Start
 
