@@ -33,6 +33,16 @@ namespace {
         exit(1);
     }
 
+    if (($PLUGIN_HOOKS['add_css']['siembridge'] ?? null) !== ['css/siembridge.css']) {
+        fwrite(STDERR, "FAIL: add_css must be relative to public/ (css/siembridge.css)\n");
+        exit(1);
+    }
+
+    if (($PLUGIN_HOOKS['add_javascript']['siembridge'] ?? null) !== ['js/siembridge.js']) {
+        fwrite(STDERR, "FAIL: add_javascript must be relative to public/ (js/siembridge.js)\n");
+        exit(1);
+    }
+
     $meta = plugin_version_siembridge();
     if (($meta['requirements']['glpi']['min'] ?? '') !== '11.0.0' || version_compare((string) ($meta['requirements']['glpi']['max'] ?? '0'), '12.0.99', '<')) {
         fwrite(STDERR, "FAIL: invalid GLPI version requirements\n");

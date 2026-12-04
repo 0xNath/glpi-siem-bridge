@@ -7,6 +7,18 @@
 
 Unified security audit log aggregator and SIEM exporter for **GLPI 11 & 12** and the entire 0xNath GLPI plugin suite (`glpi-documentaliste`, `glpi-vault`, `glpi-hive`, `glpi-realtime`, `glpi-chatbridge`, `glpi-runbooks`).
 
+## Screenshots
+
+Captured from a live **GLPI 12.0.2** instance (native Tabler UI, strict CSP):
+
+### Audit Explorer (SHA-256 Hash Chain Verification, NIS2 / ISO 27001 / SOC 2 Telemetry & Sink KPIs)
+
+![SIEM Bridge Audit Explorer](docs/img/audit-explorer.png)
+
+### Plugin Configuration
+
+![SIEM Bridge Configuration](docs/img/config.png)
+
 ## Features
 
 - **Tamper-Evident SHA-256 Audit Hash Chain (`HashChain`)**: Chains every normalized audit record with monotonic `seq`, `prev_hash`, `entry_hash = sha256(prev_hash || canonical_json(record))`, and optional HMAC-SHA256 seal (`chain_hmac`). Includes a standalone deterministic `verifyChain()` verifier that pinpoints the exact first corrupted sequence number on deletion, insertion, reordering, payload tampering, or HMAC mismatch.

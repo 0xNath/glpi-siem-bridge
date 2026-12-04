@@ -9,6 +9,17 @@ define('PLUGIN_SIEMBRIDGE_VERSION', '0.2.0');
 define('PLUGIN_SIEMBRIDGE_MIN_GLPI', '11.0.0');
 define('PLUGIN_SIEMBRIDGE_MAX_GLPI', '12.99.99');
 
+spl_autoload_register(static function (string $class): void {
+    $prefix = 'GlpiPlugin\\SiemBridge\\';
+    if (!str_starts_with($class, $prefix)) {
+        return;
+    }
+    $file = __DIR__ . '/src/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+    if (is_file($file)) {
+        require_once $file;
+    }
+});
+
 /**
  * Initialize the siembridge plugin hooks.
  *
@@ -35,12 +46,12 @@ function plugin_init_siembridge(): void
         $cssHook = (class_exists(Hooks::class) && defined(Hooks::class . '::ADD_CSS'))
             ? Hooks::ADD_CSS
             : 'add_css';
-        $PLUGIN_HOOKS[$cssHook]['siembridge'] = ['public/css/siembridge.css'];
+        $PLUGIN_HOOKS[$cssHook]['siembridge'] = ['css/siembridge.css'];
 
         $jsHook = (class_exists(Hooks::class) && defined(Hooks::class . '::ADD_JAVASCRIPT'))
             ? Hooks::ADD_JAVASCRIPT
             : 'add_javascript';
-        $PLUGIN_HOOKS[$jsHook]['siembridge'] = ['public/js/siembridge.js'];
+        $PLUGIN_HOOKS[$jsHook]['siembridge'] = ['js/siembridge.js'];
     } catch (\Throwable $e) {
         error_log('[siembridge] fail-open init error: ' . $e->getMessage());
     }

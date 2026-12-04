@@ -54,7 +54,10 @@ if ($inGlpi && class_exists('Config')) {
     $cfg = array_merge($cfg, $stored);
 }
 
-$csrfToken = ($inGlpi && class_exists('Session') && method_exists('Session', 'getNewCSRFToken'))
+$csrfToken = ($inGlpi
+    && (!defined('GLPI_VERSION') || version_compare((string) GLPI_VERSION, '12.0.0', '<'))
+    && class_exists('Session')
+    && method_exists('Session', 'getNewCSRFToken'))
     ? (string) \Session::getNewCSRFToken()
     : '';
 
